@@ -1,6 +1,3 @@
-@@ -0,0 +1,282 @@
-
-
 # AirTaxiSIM_DigitalTwin
 
 
@@ -234,7 +231,9 @@ Generally, if your class needs `create_publisher()`, `create_subscription()`, `c
 
   - Manages ego vehicle, adversarial objects, sensors (cameras, LiDARs), and traffic
 
-
+  - **Timing**: CARLA runs in sync mode with a 0.1 s step and publishes sim time on `/clock`.
+    The loop now keeps a steady 10 Hz on the wall clock (1.0x real time, was ~0.78x).
+    It prints a `[carla pacing]` log every 50 ticks.
 
 
 
@@ -260,6 +259,10 @@ Generally, if your class needs `create_publisher()`, `create_subscription()`, `c
 
 
   - Implements lift+cruise vehicle controller
+
+  - **Timing**: steps once per `guam.dt` on the wall clock. Prints `guam.dt` at startup and the rate every 1000 steps.
+
+  - **GPU (optional)**: remove `backend='cpu'` and set `XLA_PYTHON_CLIENT_PREALLOCATE=false` in compose. We will test whether GPU is faster.
 
 
 - **MiniHawk** (`vehicles/minihawk/`)
@@ -577,7 +580,18 @@ In this project, there are two path planners, they are:
 - `ros.py` - ROS 1 utilities **(deprecated)**
 
 
+## Deployment and Configuration
 
+Create `docker/.env` on each machine:
+
+```bash
+CARLA_RUNTIME_DIR=/path/to/your/CARLA_build
+HOST_UID=1000   # id -u
+HOST_GID=1000   # id -g
+```
+
+- If you get "CARLA_RUNTIME_DIR is missing", run `ln -s docker/.env .env` in the repo root.
+- Code changes don't need a rebuild. Rebuild only after changing a Dockerfile or the UID/GID.
 
 
 
